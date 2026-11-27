@@ -1,0 +1,2073 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>المتهم الأخير | لعبة التحقيق السينمائية السعودية</title>
+  <style>
+    :root {
+      --bg-main: #f7f4ed;
+      --bg-card: #ffffff;
+      --bg-sub: #eee8db;
+      --text-main: #18181b;
+      --text-muted: #52525b;
+      --border: rgba(139, 30, 30, 0.22);
+      --crimson: #8B1E1E;
+      --crimson-dark: #681313;
+      --gold: #B4832E;
+      --gold-bright: #d4af37;
+      --shadow: 0 8px 24px rgba(24, 24, 27, 0.08);
+    }
+    body.dark-noir {
+      --bg-main: #080a0f;
+      --bg-card: #11151f;
+      --bg-sub: #191f2d;
+      --text-main: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border: rgba(212, 175, 55, 0.28);
+      --crimson: #b91c1c;
+      --crimson-dark: #7f1d1d;
+      --gold: #facc15;
+      --gold-bright: #d4af37;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.6;
+    }
+    .safe-top { padding-top: max(0.6rem, env(safe-area-inset-top)); }
+    .safe-x {
+      padding-left: max(0.9rem, env(safe-area-inset-left));
+      padding-right: max(0.9rem, env(safe-area-inset-right));
+    }
+    .container { width: 100%; max-width: 1080px; margin: 0 auto; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .sub-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      touch-action: manipulation;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson) 0%, #b91c1c 55%, var(--crimson-dark) 100%);
+      color: #ffffff !important;
+      font-weight: 800;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 14px;
+      padding: 0.82rem 1.2rem;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 16px rgba(139, 30, 30, 0.3);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.72; cursor: default; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37 0%, #facc15 60%, #B4832E 100%);
+      color: #111827 !important;
+      font-weight: 900;
+      border-radius: 14px;
+      padding: 0.82rem 1.2rem;
+      font-size: 0.96rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 16px rgba(180, 131, 46, 0.3);
+    }
+    .btn-ghost {
+      background: var(--bg-sub);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.5rem 0.8rem;
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+    .btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    input, textarea {
+      font-family: inherit;
+      font-size: 16px !important;
+      width: 100%;
+      background: var(--bg-sub);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.65rem 0.85rem;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--gold-bright); }
+
+    /* الشريط العلوي المضغوط + شريط مراحل التحقيق */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .topbar-inner {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .topbar-center { text-align: center; min-width: 0; }
+    .topbar-title {
+      font-weight: 900;
+      font-size: 0.96rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-sub {
+      font-size: 0.72rem;
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stepper-strip {
+      display: flex;
+      align-items: center;
+      gap: 0.32rem;
+      overflow-x: auto;
+      padding: 0.42rem 0.1rem 0.1rem;
+      margin-top: 0.42rem;
+      border-top: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .stepper-strip::-webkit-scrollbar { display: none; }
+    .step-chip {
+      background: var(--bg-sub);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .step-chip.active {
+      background: var(--crimson);
+      color: #ffffff !important;
+      border-color: var(--gold-bright);
+    }
+
+    /* شريط الإجراءات السفلي الثابت في منطقة الإبهام */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.14);
+      padding-top: 0.6rem;
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+    .bottom-dock-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .has-bottom-dock {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    }
+
+    /* مسرح المشهد السينمائي */
+    .cinema-stage {
+      position: relative;
+      width: 100%;
+      height: 45dvh;
+      min-height: 250px;
+      max-height: 460px;
+      background: #05070e;
+      overflow: hidden;
+      border-top: 1px solid rgba(212, 175, 55, 0.45);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.45);
+    }
+    .cinema-canvas { width: 100%; height: 100%; display: block; }
+    .shot-pill {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      left: 0.65rem;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      pointer-events: none;
+    }
+    .shot-badge {
+      background: rgba(104, 19, 19, 0.94);
+      color: #fef08a;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      padding: 0.32rem 0.78rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .cinema-floating-controls {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 14;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      pointer-events: none;
+    }
+    .glass-pill-btn {
+      pointer-events: auto;
+      background: rgba(15, 19, 28, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      border-radius: 999px;
+      padding: 0.42rem 0.82rem;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+
+    /* مسرح الجريمة التفاعلي */
+    .scene-wrapper {
+      position: relative;
+      width: 100%;
+      height: 46dvh;
+      min-height: 250px;
+      max-height: 440px;
+      background: #0b0d13;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+    }
+    .scene-zoom-layer {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.22s ease;
+      transform-origin: center center;
+    }
+    .scene-corner-tools {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 0.28rem;
+      background: rgba(15, 19, 28, 0.86);
+      padding: 0.28rem;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+    }
+    .scene-tool-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 0.88rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hotspot-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent;
+      padding: 0;
+    }
+    .hotspot-dot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.98rem;
+      font-weight: 900;
+      border: 2px solid #fef08a;
+      background: var(--crimson);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(185, 28, 28, 0.85);
+      animation: pulseDot 1.8s infinite;
+    }
+    .hotspot-dot.found {
+      background: #d4af37;
+      color: #09090b;
+      border-color: #ffffff;
+      animation: none;
+    }
+    .hotspot-label {
+      margin-top: 4px;
+      background: rgba(9, 9, 11, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      padding: 2px 7px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      max-width: 135px;
+      text-align: center;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* شريط المشتبه بهم الأفقي */
+    .suspects-strip {
+      display: flex;
+      gap: 0.6rem;
+      overflow-x: auto;
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.9rem;
+      scrollbar-width: none;
+    }
+    .suspects-strip::-webkit-scrollbar { display: none; }
+    .suspect-pill-card {
+      flex: 0 0 auto;
+      min-width: 170px;
+      max-width: 215px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 0.6rem 0.72rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-align: right;
+      box-shadow: var(--shadow);
+    }
+    .suspect-pill-card.active {
+      border-color: var(--crimson);
+      background: var(--bg-sub);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 0.95rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 0.95rem; }
+    @media (min-width: 680px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .suspect-card-row { display: flex; align-items: center; gap: 0.95rem; text-align: right; }
+    .suspect-avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 2px solid var(--gold-bright);
+      flex-shrink: 0;
+      background: #111318;
+    }
+    .suspect-avatar-lg {
+      width: 126px;
+      height: 126px;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 3px solid var(--gold-bright);
+      flex-shrink: 0;
+      background: #111318;
+    }
+
+    .wave-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+    .wave-bar { width: 3px; background: #facc15; border-radius: 2px; height: 4px; }
+    .wave-bars.active .wave-bar:nth-child(1) { animation: eq 0.45s infinite alternate; }
+    .wave-bars.active .wave-bar:nth-child(2) { animation: eq 0.32s infinite alternate 0.1s; }
+    .wave-bars.active .wave-bar:nth-child(3) { animation: eq 0.55s infinite alternate 0.2s; }
+    .wave-bars.active .wave-bar:nth-child(4) { animation: eq 0.38s infinite alternate 0.05s; }
+    @keyframes eq { 0% { height: 4px; } 100% { height: 16px; } }
+
+    .progress-track {
+      width: 100%;
+      height: 13px;
+      background: var(--bg-sub);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--crimson), #d4af37);
+      transition: width 0.25s ease;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      padding: 1.2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.22rem 0.64rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .badge-crimson { background: var(--crimson); color: #ffffff; }
+    .badge-gold { background: rgba(180, 131, 46, 0.18); color: var(--gold); border: 1px solid rgba(180, 131, 46, 0.45); }
+    .badge-green { background: #065f46; color: #ffffff; }
+
+    .toast-msg {
+      position: fixed;
+      top: max(1rem, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #18181b;
+      color: #ffffff;
+      border: 1px solid #d4af37;
+      padding: 0.6rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" style="min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between;"></div>
+  <div id="toast-box"></div>
+
+<script>
+window.onerror = function(msg) {
+  const app = document.getElementById('app');
+  if (app && !app.innerHTML.trim()) {
+    app.innerHTML = '<div style="padding:2rem;text-align:center;font-family:sans-serif"><h3>حدث خلل غير متوقع</h3><p>' + String(msg) + '</p></div>';
+  }
+};
+
+/* ============================================================================
+   1. قاعدة بيانات التخزين المسبق للأصوات العصبية (IndexedDB)
+   ============================================================================ */
+class NeuralAudioCache {
+  constructor() {
+    this.dbName = 'AlMuttahamNeuralVoices_v6';
+    this.storeName = 'audio_clips';
+    this.db = null;
+    this.memCache = new Map();
+  }
+
+  async open() {
+    if (this.db) return this.db;
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(this.dbName, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(this.storeName)) {
+            db.createObjectStore(this.storeName);
+          }
+        };
+        req.onsuccess = (e) => {
+          this.db = e.target.result;
+          resolve(this.db);
+        };
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  async get(key) {
+    if (this.memCache.has(key)) return this.memCache.get(key);
+    const db = await this.open();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(this.storeName, 'readonly');
+        const store = tx.objectStore(this.storeName);
+        const req = store.get(key);
+        req.onsuccess = () => {
+          if (req.result) this.memCache.set(key, req.result);
+          resolve(req.result || null);
+        };
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  async set(key, blob) {
+    this.memCache.set(key, blob);
+    const db = await this.open();
+    if (!db) return;
+    try {
+      const tx = db.transaction(this.storeName, 'readwrite');
+      tx.objectStore(this.storeName).put(blob, key);
+    } catch (e) {}
+  }
+}
+
+const neuralCache = new NeuralAudioCache();
+
+/* ============================================================================
+   2. محرك الصوت الإذاعي السعودي العصبي المعتمد (Gemini 2.5 Flash Neural TTS)
+   ============================================================================ */
+const NARRATOR_VOICE_ID = 'Charon';
+const DETECTIVE_VOICE_ID = 'Fenrir';
+const FEMALE_VOICES = ['Aoede', 'Kore', 'Leda', 'Zephyr'];
+const MALE_VOICES_OLDER = ['Orus'];
+const MALE_VOICES_YOUNGER = ['Puck', 'Fenrir'];
+
+function base64ToUint8Array(base64) {
+  const binary = atob(base64);
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function trimPCM16Silence(pcm16, sampleRate = 24000) {
+  const threshold = 220;
+  let start = 0;
+  let end = pcm16.length - 1;
+  while (start < end && Math.abs(pcm16[start]) < threshold) start++;
+  while (end > start && Math.abs(pcm16[end]) < threshold) end--;
+  const pad = Math.floor(sampleRate * 0.04);
+  start = Math.max(0, start - pad);
+  end = Math.min(pcm16.length - 1, end + pad);
+  return pcm16.slice(start, end + 1);
+}
+
+function pcm16ToWavBlob(pcm16, sampleRate = 24000) {
+  const numChannels = 1;
+  const bytesPerSample = 2;
+  const dataSize = pcm16.length * bytesPerSample;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + dataSize, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
+  view.setUint16(32, numChannels * bytesPerSample, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, dataSize, true);
+
+  let offset = 44;
+  for (let i = 0; i < pcm16.length; i++, offset += 2) {
+    view.setInt16(offset, pcm16[i], true);
+  }
+  return new Blob([buffer], { type: 'audio/wav' });
+}
+
+class SaudiNeuralBroadcastEngine {
+  constructor() {
+    this.ctx = null;
+    this.voiceEnabled = true;
+    this.isSpeaking = false;
+    this.isPaused = false;
+    this.sessionId = 0;
+    this.ambientNodes = [];
+    this.musicGain = null;
+    this.syncRaf = null;
+    this.musicTimer = null;
+    this.player = new Audio();
+    this.player.preload = 'auto';
+    this.currentObjectUrl = null;
+  }
+
+  getVoiceSpec(role, suspect = null) {
+    if (role === 'narrator' || role === 'forensic') {
+      return {
+        voiceName: NARRATOR_VOICE_ID,
+        direction: 'اقرأ النص التالي بصوت رجل سعودي عميق وفخم وهادئ وواثق، بأسلوب التعليق الصوتي الإذاعي والوثائقي الاحترافي المليء بالغموض والتشويق، بلهجة سعودية بيضاء واضحة ومتصلة وسلسة بدون تقطيع أو وقفات طويلة غير طبيعية:'
+      };
+    }
+    if (role === 'detective') {
+      return {
+        voiceName: DETECTIVE_VOICE_ID,
+        direction: 'اقرأ النص التالي بصوت محقق جنائي سعودي جاد وحازم واحترافي، بلهجة سعودية واضحة ونطق متزن ومتصل:'
+      };
+    }
+    if (suspect && suspect.gender === 'female') {
+      const vName = FEMALE_VOICES[(suspect.seed || 0) % FEMALE_VOICES.length];
+      return {
+        voiceName: vName,
+        direction: `اقرئي النص التالي بصوت امرأة سعودية طبيعية واحترافية (${suspect.role}، عمرها ${suspect.age} سنة)، بتمثيل صوتي واقعي وإحساس طبيعي بلهجة سعودية واضحة وكلام متصل بدون تقطيع:`
+      };
+    }
+    const age = suspect ? suspect.age : 38;
+    const vName = age >= 50
+      ? MALE_VOICES_OLDER[0]
+      : MALE_VOICES_YOUNGER[(suspect ? (suspect.seed || 0) : 0) % MALE_VOICES_YOUNGER.length];
+    return {
+      voiceName: vName,
+      direction: `اقرأ النص التالي بصوت رجل سعودي (${suspect ? suspect.role : 'شاهد'}، عمره ${age} سنة)، بتمثيل صوتي واقعي يناسب عمره وشخصيته وبلهجة سعودية طبيعية واضحة وكلام متصل وسلس:`
+    };
+  }
+
+  async synthesizeToWav(cacheKey, text, role = 'narrator', suspect = null) {
+    const cached = await neuralCache.get(cacheKey);
+    if (cached) return cached;
+
+    const spec = this.getVoiceSpec(role, suspect);
+    const promptText = `${spec.direction}\n\n"${text}"`;
+    const apiKey = "";
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+    const payload = {
+      contents: [{ parts: [{ text: promptText }] }],
+      generationConfig: {
+        responseModalities: ["AUDIO"],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: { voiceName: spec.voiceName }
+          }
+        }
+      },
+      model: "gemini-2.5-flash-preview-tts"
+    };
+
+    const delays = [800, 1600, 3200];
+    for (let attempt = 0; attempt <= delays.length; attempt++) {
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const part = data?.candidates?.[0]?.content?.parts?.[0];
+        const b64 = part?.inlineData?.data;
+        const mime = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+        if (b64) {
+          const rateMatch = mime.match(/rate=(\d+)/);
+          const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+          const bytes = base64ToUint8Array(b64);
+          const rawPcm16 = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 2));
+          const trimmed = trimPCM16Silence(rawPcm16, sampleRate);
+          const wavBlob = pcm16ToWavBlob(trimmed, sampleRate);
+          await neuralCache.set(cacheKey, wavBlob);
+          return wavBlob;
+        }
+      } catch (e) {
+        if (attempt < delays.length) {
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+    }
+    return null;
+  }
+
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    } catch (e) {}
+  }
+
+  startSoundscapeDelayed(atmo = 'rain', delayMs = 350) {
+    if (this.musicTimer) clearTimeout(this.musicTimer);
+    this.musicTimer = setTimeout(() => {
+      this.unlock();
+      if (!this.ctx || !this.voiceEnabled) return;
+      this.stopSoundscape();
+      try {
+        const now = this.ctx.currentTime;
+        const master = this.ctx.createGain();
+        master.gain.setValueAtTime(this.isSpeaking ? 0.006 : 0.042, now);
+        master.connect(this.ctx.destination);
+        this.musicGain = master;
+        const freqs = atmo === 'wind' ? [55, 82.41, 123.47] : [49.0, 73.42, 110.0];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          const flt = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          flt.type = 'lowpass';
+          flt.frequency.setValueAtTime(140, now);
+          g.gain.setValueAtTime(idx === 0 ? 0.42 : 0.12, now);
+          osc.connect(flt);
+          flt.connect(g);
+          g.connect(master);
+          osc.start();
+          this.ambientNodes.push(osc);
+        });
+        this.ambientNodes.push(master);
+      } catch (e) {}
+    }, delayMs);
+  }
+
+  stopSoundscape() {
+    if (this.musicTimer) { clearTimeout(this.musicTimer); this.musicTimer = null; }
+    this.ambientNodes.forEach(n => {
+      try { if (n.stop) n.stop(); if (n.disconnect) n.disconnect(); } catch (e) {}
+    });
+    this.ambientNodes = [];
+    this.musicGain = null;
+  }
+
+  duckMusic(speaking) {
+    if (!this.musicGain || !this.ctx) return;
+    try {
+      const lvl = !this.voiceEnabled ? 0.0001 : (speaking ? 0.006 : 0.042);
+      this.musicGain.gain.setTargetAtTime(lvl, this.ctx.currentTime, 0.14);
+    } catch (e) {}
+  }
+
+  playSFX(type) {
+    this.unlock();
+    if (!this.ctx || !this.voiceEnabled) return;
+    try {
+      const now = this.ctx.currentTime;
+      const sc = this.isSpeaking ? 0.35 : 1.0;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      if (type === 'police') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(620, now);
+        osc.frequency.linearRampToValueAtTime(860, now + 0.45);
+        osc.frequency.linearRampToValueAtTime(620, now + 0.9);
+        g.gain.setValueAtTime(0.036 * sc, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 1.1);
+      } else if (type === 'heartbeat') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(88, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.2);
+        g.gain.setValueAtTime(0.08 * sc, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.24);
+      } else if (type === 'clue') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(554.37, now);
+        osc.frequency.linearRampToValueAtTime(659.25, now + 0.18);
+        g.gain.setValueAtTime(0.055 * sc, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.3);
+      }
+    } catch (e) {}
+  }
+
+  setWave(active, label = '🔊 الراوي يتحدث') {
+    const w = document.getElementById('voice-wave');
+    const b = document.getElementById('voice-status-badge');
+    if (w) w.classList.toggle('active', !!active);
+    if (b) b.textContent = active ? label : '🔇 متوقف';
+  }
+
+  stopSpeech() {
+    this.sessionId++;
+    this.isSpeaking = false;
+    this.isPaused = false;
+    if (this.syncRaf) { cancelAnimationFrame(this.syncRaf); this.syncRaf = null; }
+    try {
+      this.player.pause();
+      this.player.currentTime = 0;
+    } catch (e) {}
+    if (this.currentObjectUrl) {
+      try { URL.revokeObjectURL(this.currentObjectUrl); } catch (e) {}
+      this.currentObjectUrl = null;
+    }
+    this.setWave(false);
+    this.duckMusic(false);
+  }
+
+  pauseOrResume() {
+    if (!this.isSpeaking) return false;
+    this.isPaused = !this.isPaused;
+    try {
+      if (this.isPaused) this.player.pause();
+      else this.player.play().catch(() => {});
+    } catch (e) {}
+    this.setWave(!this.isPaused);
+    this.duckMusic(!this.isPaused);
+    return this.isPaused;
+  }
+
+  async speak({ cacheKey, text, role = 'narrator', suspect = null, cues = [], onCue = () => {} }) {
+    this.unlock();
+    if (!this.voiceEnabled || !text) return;
+
+    this.stopSpeech();
+    const sid = ++this.sessionId;
+    const key = cacheKey || `${role}_${suspect ? suspect.id : 'main'}_${text.slice(0, 32)}`;
+
+    const badgeText = role === 'narrator' || role === 'forensic'
+      ? '🔊 الراوي الرئيسي يتحدث'
+      : `🔊 ${suspect ? suspect.name : 'المتحدث'}`;
+    this.setWave(true, '⏳ جاري تحميل الصوت...');
+
+    const wavBlob = await this.synthesizeToWav(key, text, role, suspect);
+    if (this.sessionId !== sid) return;
+
+    if (!wavBlob) {
+      this.setWave(false);
+      return;
+    }
+
+    const url = URL.createObjectURL(wavBlob);
+    this.currentObjectUrl = url;
+    this.player.src = url;
+    this.isSpeaking = true;
+    this.isPaused = false;
+    this.setWave(true, badgeText);
+    this.duckMusic(true);
+
+    let lastCue = -1;
+    const sfxDone = new Set();
+    const loop = () => {
+      if (this.sessionId !== sid || !this.isSpeaking) return;
+      const dur = this.player.duration || Math.max(4, text.split(/\s+/).length * 0.45);
+      const prog = Math.min(1, (this.player.currentTime || 0) / dur);
+      const pb = document.getElementById('cinema-progress');
+      if (pb) pb.style.width = `${Math.round(prog * 100)}%`;
+
+      if (cues.length) {
+        let idx = 0;
+        for (let i = 0; i < cues.length; i++) if (prog >= cues[i].ratio) idx = i;
+        if (idx !== lastCue) {
+          lastCue = idx;
+          onCue(cues[idx].text);
+          if (cues[idx].sfx && !sfxDone.has(idx)) {
+            sfxDone.add(idx);
+            this.playSFX(cues[idx].sfx);
+          }
+        }
+      }
+      this.syncRaf = requestAnimationFrame(loop);
+    };
+    this.syncRaf = requestAnimationFrame(loop);
+
+    this.player.onended = () => {
+      if (this.sessionId === sid) {
+        this.isSpeaking = false;
+        this.setWave(false);
+        this.duckMusic(false);
+      }
+    };
+    this.player.onerror = () => {
+      if (this.sessionId === sid) {
+        this.isSpeaking = false;
+        this.setWave(false);
+        this.duckMusic(false);
+      }
+    };
+
+    try {
+      await this.player.play();
+    } catch (e) {
+      this.isSpeaking = false;
+      this.setWave(false);
+      this.duckMusic(false);
+    }
+  }
+}
+
+const audio = new SaudiNeuralBroadcastEngine();
+
+/* ============================================================================
+   3. محرك المشهد السينمائي المتحرك (4 لقطات متتابعة بـ 60 إطار/ثانية)
+   ============================================================================ */
+class CinemaStageRenderer {
+  constructor() {
+    this.raf = null;
+    this.startTs = 0;
+    this.drops = Array.from({ length: 75 }, () => ({
+      x: Math.random() * 1200,
+      y: Math.random() * 700,
+      s: 6 + Math.random() * 5
+    }));
+  }
+
+  start(canvasId, caseObj, mode = 'intro') {
+    this.stop();
+    this.startTs = performance.now();
+    const tick = (now) => {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      this.draw(canvas, caseObj, mode, (now - this.startTs) / 1000);
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  }
+
+  stop() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = null;
+  }
+
+  draw(canvas, c, mode, t) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.max(280, Math.floor(rect.width * dpr));
+    const H = Math.max(200, Math.floor(rect.height * dpr));
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const cycle = t % 24;
+    const shot = mode === 'reveal' ? 4 : Math.min(3, Math.floor(cycle / 6));
+    const local = (cycle % 6) / 6;
+
+    const labels = [
+      'اللقطة 1: لقطة جوية ليلية ونزول الكاميرا نحو الموقع',
+      'اللقطة 2: سيارات الشرطة وأضواء الطوارئ عند البوابة',
+      'اللقطة 3: مسرح الجريمة وآثار الأدلة حول الضحية',
+      'اللقطة 4: مسح ضوئي لتأمين المكان'
+    ];
+    const lblEl = document.getElementById('shot-label-text');
+    if (lblEl && mode !== 'reveal' && lblEl.textContent !== labels[shot]) lblEl.textContent = labels[shot];
+
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#04060e');
+    sky.addColorStop(0.6, '#0f172a');
+    sky.addColorStop(1, '#1c1510');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath(); ctx.arc(W * 0.84, H * 0.16, 14 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#04060e';
+    ctx.beginPath(); ctx.arc(W * 0.84 + 5 * dpr, H * 0.16 - 3 * dpr, 12 * dpr, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    const zoom = 1 + local * 0.18;
+    ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2);
+
+    if (mode === 'reveal') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(W * 0.42, H * 0.44, W * 0.16, H * 0.36);
+      ctx.fillStyle = '#d8a47f';
+      ctx.beginPath(); ctx.arc(W * 0.5, H * 0.35, 22 * dpr, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3 * dpr;
+      ctx.strokeRect(W * 0.36, H * 0.22, W * 0.28, H * 0.62);
+    } else if (shot === 0) {
+      ctx.fillStyle = '#15110d'; ctx.fillRect(0, H * 0.56, W, H * 0.44);
+      [[0.14, 0.56], [0.86, 0.56]].forEach(([nx, ny]) => {
+        ctx.strokeStyle = '#3f2e21'; ctx.lineWidth = 5 * dpr;
+        ctx.beginPath(); ctx.moveTo(W * nx, H * ny); ctx.lineTo(W * nx, H * (ny - 0.22)); ctx.stroke();
+        ctx.fillStyle = '#064e3b';
+        for (let a = -2; a <= 2; a++) {
+          ctx.beginPath(); ctx.ellipse(W * nx + a * 11 * dpr, H * (ny - 0.22), 16 * dpr, 4.5 * dpr, a * 0.35, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      ctx.fillStyle = '#291e17'; ctx.fillRect(W * 0.22, H * 0.36, W * 0.56, H * 0.36);
+      ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2 * dpr; ctx.strokeRect(W * 0.22, H * 0.36, W * 0.56, H * 0.36);
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.42)'; ctx.fillRect(W * 0.45, H * 0.48, W * 0.1, H * 0.24);
+    } else if (shot === 1) {
+      ctx.fillStyle = '#111318'; ctx.fillRect(0, H * 0.62, W, H * 0.38);
+      const redOn = Math.sin(t * 10) > 0;
+      const g1 = ctx.createRadialGradient(W * 0.38, H * 0.55, 8, W * 0.38, H * 0.55, W * 0.42);
+      g1.addColorStop(0, redOn ? 'rgba(239,68,68,0.58)' : 'rgba(59,130,246,0.58)');
+      g1.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+      [[0.22, 0.57], [0.54, 0.58]].forEach(([cx, cy], idx) => {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(W * cx, H * cy, W * 0.24, H * 0.12);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(W * cx, H * (cy + 0.055), W * 0.24, H * 0.038);
+        const isR = (idx === 0) ? redOn : !redOn;
+        ctx.fillStyle = isR ? '#ef4444' : '#3b82f6';
+        ctx.fillRect(W * (cx + 0.095), H * (cy - 0.035), W * 0.05, H * 0.035);
+      });
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3.5 * dpr;
+      ctx.beginPath(); ctx.moveTo(0, H * 0.77); ctx.lineTo(W, H * 0.74); ctx.stroke();
+    } else if (shot === 2) {
+      ctx.fillStyle = '#1e1512'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#451216'; ctx.fillRect(W * 0.15, H * 0.45, W * 0.7, H * 0.42);
+      ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 2 * dpr; ctx.strokeRect(W * 0.15, H * 0.45, W * 0.7, H * 0.42);
+
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(W * 0.38, H * 0.58, W * 0.2, H * 0.11);
+      ctx.fillStyle = '#d8a47f'; ctx.beginPath(); ctx.arc(W * 0.61, H * 0.63, 13 * dpr, 0, Math.PI * 2); ctx.fill();
+
+      [[0.3, 0.68, '1'], [0.68, 0.66, '2'], [0.5, 0.5, '3']].forEach(([rx, ry, num]) => {
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(W * rx, H * ry, 13 * dpr, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#09090b'; ctx.font = `bold ${Math.round(11 * dpr)}px sans-serif`; ctx.textAlign = 'center';
+        ctx.fillText(num, W * rx, H * ry + 4 * dpr);
+      });
+    } else {
+      ctx.fillStyle = '#0f131c'; ctx.fillRect(0, 0, W, H);
+      const scanY = ((t * 95 * dpr) % (H * 0.7)) + H * 0.15;
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.75)'; ctx.lineWidth = 2 * dpr;
+      ctx.beginPath(); ctx.moveTo(W * 0.1, scanY); ctx.lineTo(W * 0.9, scanY); ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = c.atmo === 'rain' ? 'rgba(186,230,253,0.34)' : 'rgba(253,224,71,0.22)';
+    ctx.lineWidth = 1.4 * dpr;
+    this.drops.forEach(d => {
+      d.y += d.s * dpr;
+      if (d.y > H) { d.y = -10; d.x = Math.random() * W; }
+      ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 2 * dpr, d.y + 9 * dpr); ctx.stroke();
+    });
+  }
+}
+
+const stageRenderer = new CinemaStageRenderer();
+
+/* ============================================================================
+   4. رسوم الشخصيات ومسرح الجريمة 2D
+   ============================================================================ */
+function makePortraitSVG(s) {
+  const skins = ['#d8a47f', '#c68b63', '#e0b18c', '#b97a52'];
+  const skin = skins[s.seed % skins.length];
+  const isF = s.gender === 'female';
+  const head = isF
+    ? `<path d="M90,150 C90,70 230,70 230,150 L255,320 L65,320 Z" fill="#18181b" stroke="#d4af37" stroke-width="3"/>
+       <ellipse cx="160" cy="150" rx="44" ry="54" fill="${skin}"/>
+       <path d="M116,138 C125,98 195,98 204,138 C185,120 135,120 116,138 Z" fill="#09090b"/>`
+    : `<path d="M68,320 C75,230 245,230 252,320 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+       <path d="M98,125 C98,75 222,75 222,125 L236,285 L84,285 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+       ${s.shemagh ? '<path d="M100,130 L220,130 M95,148 L225,148" stroke="#8B1E1E" stroke-width="4" stroke-dasharray="7 5" opacity="0.8"/>' : ''}
+       <ellipse cx="160" cy="150" rx="44" ry="54" fill="${skin}"/>
+       <rect x="112" y="102" width="96" height="12" rx="6" fill="#09090b"/>
+       <path d="M124,165 C128,202 192,202 196,165 C185,192 135,192 124,165 Z" fill="${s.age > 50 ? '#94a3b8' : '#1c1917'}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><rect width="320" height="320" fill="#141720"/>${head}<circle cx="142" cy="145" r="5" fill="#09090b"/><circle cx="178" cy="145" r="5" fill="#09090b"/><path d="M148,184 Q160,189 172,184" fill="none" stroke="#450a0a" stroke-width="3" stroke-linecap="round"/><rect x="8" y="8" width="304" height="304" rx="16" fill="none" stroke="#d4af37" stroke-opacity="0.4" stroke-width="2"/></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function makeCrimeSceneSVG(c) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560"><rect width="1000" height="560" fill="#120e0c"/><rect x="60" y="50" width="880" height="310" rx="12" fill="#211814" stroke="#d4af37" stroke-opacity="0.35" stroke-width="2"/><rect x="380" y="80" width="240" height="170" rx="8" fill="#090d18" stroke="#d4af37" stroke-opacity="0.4" stroke-width="2"/><rect x="160" y="370" width="680" height="150" rx="14" fill="#3f1216" stroke="#d4af37" stroke-opacity="0.4" stroke-width="2"/><text x="500" y="542" fill="#d4af37" font-size="18" font-family="sans-serif" text-anchor="middle" opacity="0.88">${c.location}</text></svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/* ============================================================================
+   5. مكتبة القضايا السعودية الـ 15 الكاملة
+   ============================================================================ */
+const CASES = (() => {
+  const specs = [
+    {
+      id: 'c1', title: 'لغز استراحة الطائف', victim: 'أبو صالح', city: 'الطائف', location: 'استراحة الضباب — الهدا، الطائف', diff: 'متوسط', atmo: 'rain', time: '11:35 م',
+      narration: 'في ليلة الخميس، وفي استراحة الضباب بالهدا في مدينة الطائف الماطرة، حدث أمر لم يكن في الحسبان. وصلت دوريات الشرطة إلى البوابة، وعُثر على صاحب الاستراحة أبو صالح فاقداً للحياة داخل المجلس، والأبواب كانت مغلقة، لكن أحد الموجودين لم يكن يقول الحقيقة.',
+      killer: 'فهد السبيعي', motive: 'إخفاء اختلاس 4 ملايين ريال ومنع أبو صالح من إبلاغ الجهات المختصة', method: 'التسلل من الحوش ودس السم في فنجان قهوة أبو صالح عبر النافذة', evidence: 'قارورة السم والقفاز في سيارة فهد ومفتاحه الساقط تحت النافذة',
+      clues: [
+        { id: 'k1', x: 50, y: 58, title: 'فنجان القهوة المكسور', detail: 'التحليل المخبري أثبت وجود مادة سامة في فنجان أبو صالح وحده دون الدلة.' },
+        { id: 'k2', x: 25, y: 42, title: 'مفتاح سيارة تحت النافذة', detail: 'مفتاح سيارة احتياطي يعود للشريك فهد سقط في الطين أسفل نافذة المجلس.' },
+        { id: 'k3', x: 75, y: 45, title: 'ورقة إلغاء الوكالة المالية', detail: 'مسودة بخط أبو صالح تثبت اكتشافه اختلاس فهد لأربعة ملايين ريال.' },
+        { id: 'k4', x: 82, y: 28, title: 'تسجيل كاميرا الحوش', detail: 'تُظهر الكاميرا فهد يتسلل قرب نافذة المجلس الساعة 11:25 مساءً.' }
+      ],
+      suspects: [
+        { id: 's1', name: 'فهد السبيعي', age: 36, role: 'شريك تنفيذي', gender: 'male', shemagh: true, seed: 0, relation: 'شريك أبو صالح في مكتب العقارات.', statement: 'كنت في سيارتي أجري مكالمة مع أهلي في جدة وقت هطول المطر.', alibi: 'يدّعي البقاء داخل سيارته في المواقف طوال فترة انقطاع الإنارة (11:15 – 11:40 م).', excuse: 'يبرر خروجه برغبته في إجراء اتصال عائلي بعيداً عن المجلس.', contra: ['k2', 'k4'], supp: [], q1: 'كيف وصل مفتاح سيارتك تحت نافذة المجلس؟', a1: 'ربما سقط من جيبي وأنا أمر بجانب المجلس في الظلام!', q2: 'لماذا رصدتك كاميرا الحوش قرب المجلس الساعة 11:25؟', a2: '(يتلعثم) كنت أبحث عن تغطية أفضل لشبكة الجوال فقط!' },
+        { id: 's2', name: 'أم ناصر', age: 54, role: 'مديرة الضيافة', gender: 'female', seed: 1, relation: 'قريبة أبو صالح وتدير شؤون الاستراحة.', statement: 'جهزت الدلة بنفسي في المطبخ وسلمتها للعامل، ثم جلست في قسم النساء.', alibi: 'كانت في قسم النساء الداخلي بشهادة جميع الحاضرات وقت وقوع الجريمة.', excuse: 'تؤكد أن الدلة الرئيسية كانت سليمة تماماً وشربت منها قبل التقديم.', contra: [], supp: ['k1'], q1: 'هل لاحظتِ تصرفاً مريباً من أحد؟', a1: 'فهد كان متوتراً طوال الليل وخرج قبل الحادثة بربع ساعة.', q2: 'من قدم القهوة لأبو صالح؟', a2: 'العامل وضع الدلة والفناجين في المجلس وخرج فوراً.' },
+        { id: 's3', name: 'أبو خالد', age: 58, role: 'جار ومالك استراحة مجاورة', gender: 'male', shemagh: false, seed: 2, relation: 'صديق مقرب لأبو صالح منذ ثلاثين عاماً.', statement: 'كنت أصلي العشاء وأجهز العشاء في المطبخ الخارجي مع الطباخ.', alibi: 'كان متواجداً في المطبخ الخارجي مع الطباخ وقت وقوع الجريمة.', excuse: 'يؤكد أن علاقته بأبو صالح أخوية وكان ينتظر إتمام العشاء.', contra: [], supp: ['k3'], q1: 'من كان يعلم بورقة إلغاء الوكالة؟', a1: 'أبو صالح أخبرني العصر أنه سيواجه فهد بالعجز المالي الليلة.', q2: 'هل سمعت صوتاً عند المجلس؟', a2: 'سمعت صوت تحطم فنجان القهوة عند الساعة 11:30 مساءً.' },
+        { id: 's4', name: 'نورة الحربي', age: 31, role: 'محاسبة قانونية', gender: 'female', seed: 3, relation: 'محاسبة راجعت حسابات شركة أبو صالح قبل يومين.', statement: 'سلمت التقرير المالي لأبو صالح العصر وبقيت في جناحي أراجع الأرقام.', alibi: 'كانت في جناح الضيافة العلوي تراجع الملفات المحاسبية.', excuse: 'توضح أن مهمتها انتهت بتسليم التقرير ولا مصلحة لها في وفاته.', contra: [], supp: ['k3'], q1: 'ماذا كشف تقريركِ المالي؟', a1: 'كشف سحوبات غير نظامية باسم فهد بقيمة 4 ملايين ريال.', q2: 'هل هدد فهد أحداً بعد علمه بالتقرير؟', a2: 'نعم، طلب مني تأجيل تسليم النسخة النهائية بأي ثمن.' }
+      ]
+    },
+    { id: 'c2', title: 'جريمة مزرعة القصيم', victim: 'أبو ماجد', city: 'بريدة', location: 'مزرعة العاذرية — بريدة، القصيم', diff: 'متوسط', atmo: 'wind', time: '05:20 ص', killer: 'ماجد الزهراني', motive: 'منع كشف تهريب قطع أثرية داخل صناديق التمور المعدة للتصدير', method: 'فتح المخزن المبرد بالمفتاح الثاني ومهاجمة الضحية فجراً', evidence: 'دفتر فحص الجودة وشماغ ماجد الممزق في القفل والحوالات الخارجية' },
+    { id: 'c3', title: 'سر قصر الدرعية بالرياض', victim: 'المستشار عبدالعزيز', city: 'الرياض', location: 'قصر آل منصور — الدرعية، الرياض', diff: 'صعب', atmo: 'city', time: '10:50 م', killer: 'أبو ناصر', motive: 'منع استبعاده من الصفقة التقنية وسرقة العقد الأصلي', method: 'فصل جهاز الراوتر لتعطيل قفل المكتبة الذكي ومهاجمة المستشار', evidence: 'دبوس البشت الذهبي والثوب الملوث بالحبر الأزرق والعقد المسروق' },
+    { id: 'c4', title: 'اختفاء فندق الكورنيش بجدة', victim: 'طارق باعشن', city: 'جدة', location: 'فندق الكورنيش البحري — جدة', diff: 'صعب', atmo: 'city', time: '01:40 ص', killer: 'نواف الحربي', motive: 'سرقة عقد الألماس النادر البالغة قيمته 12 مليون ريال', method: 'الدخول عبر باب الخدمة ببطاقة الأمن الليلي وتخدير الضحية', evidence: 'سجل البطاقة الأمنية وعقد الألماس وقارورة المخدر في خزانة نواف' },
+    { id: 'c5', title: 'ليلة مخيم الثمامة', victim: 'الباحث سلطان الشمري', city: 'الرياض', location: 'مخيم الرمال الذهبية — الثمامة', diff: 'صعب', atmo: 'wind', time: '12:15 ص', killer: 'مشعل الدوسري', motive: 'الاستحواذ المنفرد على إحداثيات الموقع الأثري والمنجم النادر', method: 'ملاحقة الضحية خلف الكثيب الرملي وسرقة دفتر الإحداثيات', evidence: 'آثار الحذاء والولاعة الفضية ودفتر الإحداثيات في خيمة مشعل' },
+    { id: 'c6', title: 'أسرار متحف العلا', victim: 'المهندس سامي البلوي', city: 'العلا', location: 'متحف الوادي الصخري — العلا', diff: 'معقد', atmo: 'wind', time: '11:10 م', killer: 'نواف السبيعي', motive: 'منع كشف تزوير شهادة فحص القطع وسرقة القرص الصلب', method: 'التسلل للجناح الصخري وقطع كابل القرص الصلب وسرقته', evidence: 'دبوس البشت الساقط والقرص الصلب في حقيبة نواف' },
+    { id: 'c7', title: 'ليلة منتجع أبحر', victim: 'القبطان البحري سالم', city: 'جدة', location: 'منتجع ومرسى أبحر الشمالية — جدة', diff: 'معقد', atmo: 'city', time: '12:50 ص', killer: 'فهد الغامدي', motive: 'سرقة سجل الشحنات البحرية وإخفاء حاوية مهربة باسم شركته', method: 'الصعود للمرسى ليلاً ومهاجمة القبطان وسرقة السجل الرسمي', evidence: 'سوار الساعة الذكية وسجل الشحنات في مقصورة قارب فهد' },
+    { id: 'c8', title: 'لغز مزرعة الأحساء', victim: 'الأديب حسن البوعينين', city: 'الأحساء', location: 'مزرعة الجوهرية — واحة الأحساء', diff: 'صعب', atmo: 'quiet', time: '04:40 م', killer: 'تركي البوعينين', motive: 'سرقة الخريطة الأثرية النادرة وبيعها لمزاد أجنبي', method: 'دس منوم في إبريق الشاي الحساوي وإظهار الحادثة كسقوط عرضي', evidence: 'ساعة تركي الساقطة وشريط المنوم والخريطة داخل جذع النخلة' },
+    { id: 'c9', title: 'حادثة شاليه الخبر', victim: 'المدير التنفيذي خالد', city: 'الخبر', location: 'شاليهات شاطئ نصف القمر — الخبر', diff: 'معقد', atmo: 'city', time: '11:15 م', killer: 'راشد العتيبي', motive: 'منع تسليم ملف التلاعب في المناقصات لهيئة الرقابة صباحاً', method: 'استخدام بطاقة البوابة الاحتياطية وتعطيل كاميرات الممر', evidence: 'القرص الصلب المشفر وبصمة القفاز على لوحة تحكم البوابة' },
+    { id: 'c10', title: 'سر بيت الطين بأبها', victim: 'المؤرخ عبدالله العسيري', city: 'أبها', location: 'بيت الطين التراثي — السودة، أبها', diff: 'معقد', atmo: 'rain', time: '10:20 م', killer: 'أبو خالد', motive: 'منع فضح تزوير صكوك الملكية القديمة والاستيلاء على المخطوطة', method: 'إنزال قاطع الكهرباء ومهاجمة الضحية وإحراق الصك المزور', evidence: 'المخطوطة في حقيبة أبو خالد والصك المحترق وأثر المرهم الطبي' },
+    { id: 'c11', title: 'غموض قاعة احتفالات مكة', victim: 'الشيخ عبدالرحمن', city: 'مكة المكرمة', location: 'قاعة الرواشين الكبرى — مكة المكرمة', diff: 'صعب', atmo: 'quiet', time: '09:40 م', killer: 'سعد الحازمي', motive: 'إخفاء بيع عقار تابع للوقف سراً ومنع عزله من نظارة الوقف', method: 'الصعود من السلم الخلفي وسرقة صك الوقف الأصلي من الخزنة', evidence: 'مسبحة الكهرمان المقطوعة وأثر الزعفران وصك الوقف في غرفة التخزين' },
+    { id: 'c12', title: 'لغز استراحة حائل', victim: 'الدكتور فيصل الشمري', city: 'حائل', location: 'استراحة جبال أجا — حائل', diff: 'صعب', atmo: 'wind', time: '02:20 ص', killer: 'الجوهرة السديري', motive: 'الاستيلاء على براءة اختراع الدواء الجديد قبل تسجيلها', method: 'الدخول للجناح البحثي ليلاً وسرقة العينة والملف البحثي', evidence: 'آثار الخطوات وبطاقة الجوهرة والعينة في حقيبتها' },
+    { id: 'c13', title: 'ليلة فندق تبوك', victim: 'المفتش العام طلال', city: 'تبوك', location: 'فندق البوابة الشمالية — تبوك', diff: 'معقد', atmo: 'wind', time: '01:10 ص', killer: 'سعد العتيبي', motive: 'سرقة حقيبة الملفات السرية قبل تسليمها للجنة الرقابة', method: 'فتح باب الجناح بمفتاح الصيانة وفصل كاميرات الممر', evidence: 'مفتاح الصيانة في معطف سعد وحقيبة الملفات في مخزن الأمتعة' },
+    { id: 'c14', title: 'غموض مرسى ينبع', victim: 'الأستاذ منصور باعشن', city: 'ينبع', location: 'مرسى اللؤلؤ البحري — ينبع', diff: 'صعب', atmo: 'city', time: '10:30 م', killer: 'منيرة الزهراني', motive: 'إخفاء وثيقة الشراكة القديمة والاستيلاء على المقتنيات النادرة', method: 'التسلل أثناء انقطاع الكهرباء وفتح الخزنة بالرمز السري', evidence: 'الوشاح الحريري ووثيقة الشراكة الأصلية في حقيبتها' },
+    { id: 'c15', title: 'لغز قصر جازان', victim: 'الشيخ متعب الحكمي', city: 'جازان', location: 'قصر التراث الساحلي — جازان', diff: 'متوسط', atmo: 'rain', time: '09:50 م', killer: 'ماجد الحكمي', motive: 'سرقة وثيقة ملكية الأراضي الزراعية ومنع تقسيم الإرث', method: 'التسلل من الفناء الخلفي وفتح الصندوق الخشبي بالمفتاح المنسوخ', evidence: 'خاتم ماجد الفضي ووثيقة الملكية الأصلية في سيارته' }
+  ];
+
+  return specs.map((sp, i) => {
+    const narration = sp.narration || `في ${sp.location} عند الساعة ${sp.time}، خيّم الصمت على المكان بعد وقوع جريمة غامضة. وصلت دوريات الشرطة وأغلقت محيط الموقع، وعُثر على ${sp.victim} وحوله آثار تكشف خيوط الجريمة، لكن أحد الموجودين هذه الليلة يخفي الحقيقة.`;
+    const cues = [
+      { ratio: 0.0, text: `في ${sp.location} عند الساعة ${sp.time}، خيّم الصمت على المكان ليلاً…` },
+      { ratio: 0.25, text: 'وصلت سيارات الشرطة إلى بوابة الموقع وأُغلق المكان بالشريط الأصفر…', sfx: 'police' },
+      { ratio: 0.50, text: `عُثر على ${sp.victim} داخل الموقع وحوله آثار تكشف خيوط الجريمة…`, sfx: 'heartbeat' },
+      { ratio: 0.78, text: 'الأبواب كانت مؤمنة، لكن أحد الموجودين لم يكن يقول الحقيقة.', sfx: 'clue' }
+    ];
+    const clues = sp.clues || [
+      { id: 'k1', x: 50, y: 56, title: 'أثر مادي في وسط المكان', detail: `التحليل المخبري يربط هذا الأثر بتحركات ${sp.killer} وقت الجريمة.` },
+      { id: 'k2', x: 26, y: 44, title: 'مقتنيات شخصية ساقطة', detail: `قطعة شخصية تخص ${sp.killer} سقطت أثناء محاولته الخروج بسرعة.` },
+      { id: 'k3', x: 74, y: 46, title: 'وثيقة كشف الدافع', detail: `تثبت الوثيقة أن الدافع هو: ${sp.motive}.` },
+      { id: 'k4', x: 80, y: 30, title: 'تسجيل كاميرا المراقبة', detail: `رصدت الكاميرا تحرك ${sp.killer} قرب موقع الجريمة قبل اكتشافها بدقائق.` }
+    ];
+    const isFemaleKiller = sp.killer.startsWith('الجوهرة') || sp.killer.startsWith('منيرة');
+    const suspects = sp.suspects || [
+      { id: 's1', name: sp.killer, age: 40, role: 'طرف رئيسي في القضية', gender: isFemaleKiller ? 'female' : 'male', shemagh: true, seed: i % 4, relation: `شريك ومرتبط بملف العمل مع ${sp.victim}.`, statement: 'كنت عند البوابة الخارجية أجري مكالمة هاتفية ولم أدخل الموقع.', alibi: `يزعم البقاء عند البوابة الخارجية وقت وقوع الجريمة (${sp.time}).`, excuse: 'يبرر توتره بأنه كان قلقاً على سير الاتفاقات المالية.', contra: ['k1', 'k2'], supp: [], q1: 'كيف تفسر وجود أثرك الشخصي في مسرح الجريمة؟', a1: 'ربما سقط مني في وقت سابق من اليوم!', q2: 'لماذا رصدتك الكاميرا قرب الموقع؟', a2: 'كنت أبحث عن هاتفي فقط!' },
+      { id: 's2', name: 'أبو خالد', age: 58, role: 'شاهد ومستشار', gender: 'male', shemagh: false, seed: (i + 1) % 4, relation: `صديق مقرب ومستشار لـ ${sp.victim} منذ سنوات.`, statement: 'كنت في المجلس الرئيسي مع بقية الضيوف طوال الوقت.', alibi: 'كان متواجداً في المجلس الرئيسي بشهادة جميع الحاضرين.', excuse: 'يؤكد أن علاقته بالضحية قائمة على الثقة المتبادلة.', contra: [], supp: ['k3'], q1: 'من كان الأكثر توتراً قبل الحادثة؟', a1: `${sp.killer} كان يتصرف بارتباك شديد قبل وقوع الجريمة.`, q2: 'هل سمعت جدالاً قبل الحادثة؟', a2: 'نعم، كان هناك نقاش حاد حول الوثائق الرسمية.' },
+      { id: 's3', name: 'نورة العتيبي', age: 32, role: 'مديرة إدارية', gender: 'female', seed: (i + 2) % 4, relation: `مديرة إدارية تتابع السجلات والتنظيم مع ${sp.victim}.`, statement: 'كنت في مكتبي أراجع الأوراق الرسمية والسجلات.', alibi: 'كانت في المكتب الإداري تراجع الملفات الرسمية.', excuse: 'توضح أن جميع صلاحياتها إدارية ولا مصلحة لها في إيذاء الضحية.', contra: [], supp: ['k3'], q1: 'هل لاحظتِ أي تحرك مريب؟', a1: `نعم، شاهدت ${sp.killer} يغادر الممر مسرعاً قبل اكتشاف الجثة.`, q2: 'من يملك صلاحية الدخول للمكان؟', a2: `فقط الضحية و${sp.killer} يملكان التصريح الكامل.` },
+      { id: 's4', name: 'سارة القحطاني', age: 29, role: 'باحثة وموثقة', gender: 'female', seed: (i + 3) % 4, relation: `باحثة توثق تفاصيل المشروع مع ${sp.victim}.`, statement: 'كنت في صالة الضيافة أراجع الملاحظات بانتظار الضحية.', alibi: 'كانت في صالة الضيافة برفقة الطاقم التنظيمي.', excuse: 'تؤكد أنها كانت بانتظار الضحية لتوثيق إفادته الرسمية.', contra: [], supp: ['k1'], q1: 'ما الذي كان ينوي الضحية كشفه؟', a1: `كان ينوي كشف تجاوزات ${sp.killer} أمام الجميع.`, q2: 'هل لاحظتِ شيئاً غير طبيعي في المكان؟', a2: 'نعم، الباب الخلفي كان مفتوحاً على غير العادة.' }
+    ];
+
+    return {
+      ...sp,
+      narration,
+      cues,
+      clues,
+      suspects: suspects.map(s => ({ ...s, portrait: makePortraitSVG(s) })),
+      sceneImg: makeCrimeSceneSVG(sp),
+      options: {
+        motives: [sp.motive, 'الاستيلاء على العقار بالكامل دون وجه حق', 'خلاف عابر حول مواعيد العمل', 'تخريب نظام المراقبة في المكان'],
+        methods: [sp.method, 'تسميم القهوة العربية في مجلس الضيوف', 'اقتحام المكان من الخارج ليلاً', 'قطع التيار الكهربائي وإشعال حريق'],
+        evidence: [sp.evidence, 'قائمة الضيوف عند البوابة الرئيسية', 'سجل المكالمات الهاتفية القديمة', 'تقرير الطقس في المنطقة']
+      },
+      revealText: `في ${sp.location}، حاول ${sp.killer} إخفاء جريمته، لكن تتبعكم للأدلة وربط الخيوط كشف الحقيقة الكاملة وأثبت تورطه بلا أدنى شك.`
+    };
+  });
+})();
+
+/* ============================================================================
+   6. إدارة الحالة والتنقل بين المراحل
+   ============================================================================ */
+const STORAGE_KEY = 'al_muttaham_v17';
+const state = {
+  screen: 'landing',
+  tab: 'scene',
+  darkMode: false,
+  filter: 'الكل',
+  difficulty: 'صعب',
+  players: ['المحقق الأول'],
+  caseId: 'c1',
+  prepPct: 0,
+  prepReady: false,
+  prepText: '',
+  lineupIdx: 0,
+  foundClues: [],
+  inspectedClue: null,
+  sceneZoom: 1,
+  activeSuspectId: 's1',
+  chatLogs: {},
+  notes: '',
+  acc: { killerId: '', motive: null, method: null, evidence: null },
+  subtitle: '',
+  solved: []
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+  if (saved) {
+    state.darkMode = !!saved.darkMode;
+    if (saved.difficulty) state.difficulty = saved.difficulty;
+    if (Array.isArray(saved.players) && saved.players.length >= 1) state.players = saved.players.slice(0, 8);
+    if (Array.isArray(saved.solved)) state.solved = saved.solved;
+    if (saved.notes) state.notes = saved.notes;
+    if (Array.isArray(saved.foundClues)) state.foundClues = saved.foundClues;
+  }
+} catch (e) {}
+
+if (state.darkMode) document.body.classList.add('dark-noir');
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      darkMode: state.darkMode,
+      difficulty: state.difficulty,
+      players: state.players,
+      solved: state.solved,
+      notes: state.notes,
+      foundClues: state.foundClues
+    }));
+  } catch (e) {}
+}
+
+function getCase() {
+  return CASES.find(c => c.id === state.caseId) || CASES[0];
+}
+
+function isSoloMode() {
+  return state.players.length <= 1;
+}
+
+function setSoloMode() {
+  const first = (state.players[0] && state.players[0].trim()) ? state.players[0].trim() : 'المحقق الأول';
+  state.players = [first];
+  saveState();
+  render();
+  toast('تم تفعيل وضع التحقيق الفردي (محقق واحد)');
+}
+
+function toast(msg) {
+  const box = document.getElementById('toast-box');
+  if (!box) return;
+  box.innerHTML = `<div class="toast-msg">${msg}</div>`;
+  setTimeout(() => { if (box) box.innerHTML = ''; }, 2600);
+}
+
+function toggleTheme() {
+  state.darkMode = !state.darkMode;
+  document.body.classList.toggle('dark-noir', state.darkMode);
+  saveState();
+  render();
+}
+
+function toggleVoice() {
+  audio.voiceEnabled = !audio.voiceEnabled;
+  if (!audio.voiceEnabled) {
+    audio.stopSpeech();
+    audio.stopSoundscape();
+    toast('تم كتم الصوت');
+  } else {
+    toast('تم تفعيل الصوت');
+  }
+  render();
+}
+
+let prepAbort = false;
+
+function go(screen) {
+  prepAbort = true;
+  stageRenderer.stop();
+  audio.stopSpeech();
+  audio.stopSoundscape();
+  state.screen = screen;
+  render();
+  window.scrollTo(0, 0);
+}
+
+async function startCase(caseId) {
+  prepAbort = true;
+  stageRenderer.stop();
+  audio.stopSpeech();
+  audio.stopSoundscape();
+  audio.unlock();
+
+  state.caseId = caseId;
+  state.lineupIdx = 0;
+  state.foundClues = [];
+  state.inspectedClue = null;
+  state.sceneZoom = 1;
+  state.activeSuspectId = 's1';
+  state.chatLogs = {};
+  state.notes = '';
+  state.acc = { killerId: '', motive: null, method: null, evidence: null };
+  state.prepPct = 10;
+  state.prepReady = false;
+  state.prepText = 'تجهيز المشهد السينمائي واللقطات الجوية…';
+  state.screen = 'preparing';
+  render();
+
+  prepAbort = false;
+  const c = getCase();
+
+  state.prepPct = 28;
+  state.prepText = 'توليد وتخزين صوت الراوي الرئيسي للمشهد الافتتاحي…';
+  render();
+  await audio.synthesizeToWav(`${c.id}_intro`, c.narration, 'narrator');
+  if (prepAbort) return;
+
+  state.prepPct = 62;
+  state.prepText = 'توليد وتخزين أصوات المشتبه بهم والتقارير الجنائية…';
+  render();
+  const s0 = c.suspects[0];
+  if (s0) {
+    await audio.synthesizeToWav(`${c.id}_lineup_${s0.id}`, `${s0.name}، ${s0.role}. ${s0.statement}`, 'suspect', s0);
+  }
+  if (prepAbort) return;
+
+  state.prepPct = 90;
+  state.prepText = 'مزامنة الصوت الإذاعي مع الكاميرا ومسرح الجريمة…';
+  render();
+  await new Promise(r => setTimeout(r, 180));
+  if (prepAbort) return;
+
+  state.prepPct = 100;
+  state.prepReady = true;
+  state.prepText = 'اكتمل التجهيز — اضغط للبدء بالصوت والمشهد معاً';
+  render();
+}
+
+function launchIntro() {
+  const c = getCase();
+  audio.unlock();
+  state.screen = 'intro';
+  state.subtitle = c.cues[0].text;
+  render();
+
+  setTimeout(() => {
+    stageRenderer.start('intro-canvas', c, 'intro');
+  }, 40);
+
+  audio.speak({
+    cacheKey: `${c.id}_intro`,
+    text: c.narration,
+    role: 'narrator',
+    cues: c.cues,
+    onCue: (line) => {
+      state.subtitle = line;
+      const el = document.getElementById('intro-sub');
+      if (el) el.textContent = line;
+    }
+  });
+  audio.startSoundscapeDelayed(c.atmo, 350);
+}
+
+function replayIntro() {
+  launchIntro();
+}
+
+function playLineupVoice() {
+  const c = getCase();
+  const s = c.suspects[state.lineupIdx] || c.suspects[0];
+  if (!s) return;
+  audio.speak({
+    cacheKey: `${c.id}_lineup_${s.id}`,
+    text: `${s.name}، ${s.role}. ${s.statement}`,
+    role: 'suspect',
+    suspect: s
+  });
+}
+
+function startLineup() {
+  state.lineupIdx = 0;
+  go('lineup');
+  playLineupVoice();
+}
+
+function playForensicNarrator(clueId) {
+  const c = getCase();
+  const cl = c.clues.find(x => x.id === clueId);
+  if (!cl) return;
+  audio.speak({
+    cacheKey: `${c.id}_forensic_${cl.id}`,
+    text: `التقرير الجنائي للدليل: ${cl.title}. ${cl.detail}`,
+    role: 'forensic'
+  });
+}
+
+function openClue(clueId) {
+  const c = getCase();
+  const cl = c.clues.find(x => x.id === clueId);
+  if (!cl) return;
+  state.inspectedClue = cl;
+  render();
+  playForensicNarrator(clueId);
+}
+
+function saveClueKeepReading(clueId) {
+  const c = getCase();
+  if (!state.foundClues.includes(clueId)) {
+    state.foundClues.push(clueId);
+    saveState();
+    audio.playSFX('clue');
+  }
+  const btn = document.getElementById('save-clue-btn');
+  if (btn) {
+    btn.textContent = 'تم الحفظ في ملف القضية ✓';
+    btn.disabled = true;
+    btn.style.background = '#065f46';
+  }
+  const countBadge = document.getElementById('topbar-sub-text');
+  if (countBadge) {
+    countBadge.textContent = `${c.city} • الأدلة: ${state.foundClues.length}/${c.clues.length}`;
+  }
+  toast('تم حفظ الدليل في ملف القضية — يستمر الراوي في القراءة');
+}
+
+function closeClueModal() {
+  state.inspectedClue = null;
+  audio.stopSpeech();
+  render();
+}
+
+function askSuspect(suspectId, qText) {
+  const c = getCase();
+  const s = c.suspects.find(x => x.id === suspectId);
+  if (!s || !qText) return;
+  let reply = s.statement;
+  let qKey = 'stmt';
+  if (qText === s.q1) { reply = s.a1; qKey = 'a1'; }
+  else if (qText === s.q2) { reply = s.a2; qKey = 'a2'; }
+  else if (qText.startsWith('مواجهة بالدليل:')) {
+    const title = qText.replace('مواجهة بالدليل:', '').trim();
+    const cl = c.clues.find(x => x.title === title);
+    const isContra = cl && (s.contra || []).includes(cl.id);
+    qKey = `ev_${cl ? cl.id : title}`;
+    reply = isContra
+      ? `(يرتبك بشدة) وجود ${title} في المكان لا يثبت شيئاً ضدي، ربما وُضع هناك عن طريق الخطأ!`
+      : `نعم، هذا الدليل (${title}) يؤكد صحة كلامي ويثبت أنني لم أكن قريباً من موقع الحادثة.`;
+  } else {
+    qKey = `custom_${qText.slice(0, 20)}`;
+    reply = `بخصوص سؤالك، أؤكد لك أن إفادتي واضحة: ${s.statement}`;
+  }
+
+  if (!state.chatLogs[s.id]) state.chatLogs[s.id] = [];
+  state.chatLogs[s.id].push({ q: qText, a: reply });
+  render();
+  audio.speak({
+    cacheKey: `${c.id}_q_${s.id}_${qKey}`,
+    text: reply,
+    role: 'suspect',
+    suspect: s
+  });
+}
+
+function goToReveal() {
+  const c = getCase();
+  if (!state.solved.includes(c.id)) {
+    state.solved.push(c.id);
+    saveState();
+  }
+  go('reveal');
+  setTimeout(() => {
+    stageRenderer.start('reveal-canvas', c, 'reveal');
+  }, 40);
+  audio.speak({
+    cacheKey: `${c.id}_reveal`,
+    text: c.revealText,
+    role: 'narrator'
+  });
+}
+
+/* ============================================================================
+   7. مكونات الواجهة (الشريط العلوي، شريط المراحل، الشاشات، التذييل)
+   ============================================================================ */
+function renderStepper() {
+  const steps = [
+    { id: 'intro', label: '1. المشهد', action: 'launchIntro()' },
+    { id: 'lineup', label: '2. المشتبه بهم', action: 'startLineup()' },
+    { id: 'scene', label: '3. مسرح الجريمة', action: "state.tab='scene'; go('board')" },
+    { id: 'interrogate', label: '4. الاستجواب', action: "state.tab='interrogate'; go('board')" },
+    { id: 'alibis', label: '5. حجج الغياب', action: "go('alibis')" },
+    { id: 'reveal', label: '6. الحقيقة', action: 'goToReveal()' }
+  ];
+  const activeKey = state.screen === 'board' ? state.tab : state.screen;
+  return `
+    <div class="stepper-strip">
+      ${steps.map(st => `
+        <button class="step-chip ${activeKey === st.id ? 'active' : ''}" onclick="${st.action}">${st.label}</button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderHeader(title, subtitle, backAction = null, showStepper = false) {
+  return `
+    <header class="topbar safe-top safe-x">
+      <div class="container">
+        <div class="topbar-inner">
+          <div>
+            ${backAction
+              ? `<button class="btn-ghost" onclick="${backAction}">➡️ رجوع</button>`
+              : `<button class="btn-ghost" onclick="go('library')">📁 القضايا</button>`}
+          </div>
+          <div class="topbar-center">
+            <div class="topbar-title">${title}</div>
+            <div id="topbar-sub-text" class="topbar-sub">${subtitle}</div>
+          </div>
+          <div style="display:flex; gap:0.32rem;">
+            <button class="btn-ghost" title="الصوت" onclick="toggleVoice()">${audio.voiceEnabled ? '🔊' : '🔇'}</button>
+            <button class="btn-ghost" title="المظهر" onclick="toggleTheme()">${state.darkMode ? '☀️' : '🌙'}</button>
+          </div>
+        </div>
+        ${showStepper ? renderStepper() : ''}
+      </div>
+    </header>
+  `;
+}
+
+function renderFooter() {
+  return `
+    <footer class="safe-x" style="padding-top:0.85rem; padding-bottom:max(1rem, env(safe-area-inset-bottom)); text-align:center; border-top:1px solid var(--border); color:var(--text-muted); font-size:0.78rem;">
+      المتهم الأخير — تطوير <strong>تركي العزي</strong> • 15 قضية سعودية أصلية
+    </footer>
+  `;
+}
+
+function renderLanding() {
+  return `
+    ${renderHeader('المتهم الأخير', 'لعبة تحقيق فردية وجماعية سعودية')}
+    <main class="container safe-x" style="padding-top:1.25rem; padding-bottom:1.5rem;">
+      <section class="card" style="padding:1.45rem; text-align:center; margin-bottom:1.15rem;">
+        <span class="badge badge-crimson" style="margin-bottom:0.65rem;">15 قضية سعودية أصلية • تحقيق فردي أو جماعي (1 – 8 محققين)</span>
+        <h1 style="font-size:clamp(1.85rem, 6vw, 2.75rem); margin:0.2rem 0 0.5rem; font-weight:900;">المتهم الأخير</h1>
+        <p style="color:var(--text-muted); max-width:650px; margin:0 auto 1.2rem; font-size:0.98rem;">
+          تجربة تحقيق سينمائية متكاملة للعب الفردي أو الجماعي. استمع إلى رواية الحادثة بصوت الراوي السعودي العميق الفخم، افحص الأدلة في مسرح الجريمة، واستجوب المشتبه بهم لكشف القاتل الحقيقي.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.7rem; justify-content:center;">
+          <button class="btn-primary" onclick="go('setup')">🕵️ ابدأ التحقيق الآن</button>
+          <button class="btn-ghost" style="padding:0.82rem 1.2rem; font-size:0.95rem;" onclick="go('library')">📁 مكتبة القضايا (15)</button>
+        </div>
+      </section>
+
+      <section class="grid-3">
+        <div class="card" style="padding:1.1rem;">
+          <h3 style="margin:0 0 0.35rem; color:var(--gold); font-size:1rem;">🎬 مشهد سينمائي وصوت راوٍ موحد</h3>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">مشهد متحرك بأربع لقطات متتابعة مع صوت راوٍ سعودي فخم يرافقك في المشهد والتقارير الجنائية وكشف الحقيقة.</p>
+        </div>
+        <div class="card" style="padding:1.1rem;">
+          <h3 style="margin:0 0 0.35rem; color:var(--gold); font-size:1rem;">🔍 مسرح جريمة تفاعلي وأدلة جنائية</h3>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">افحص كل دليل واستمع للتقرير الجنائي بصوت الراوي دون انقطاع حتى عند حفظ الدليل في ملف القضية.</p>
+        </div>
+        <div class="card" style="padding:1.1rem;">
+          <h3 style="margin:0 0 0.35rem; color:var(--gold); font-size:1rem;">⚖️ استجواب ومواجهة بالأدلة</h3>
+          <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">العب بمفردك كمحقق رئيسي أو شارك التحقيق مع فريقك حتى 8 محققين لكشف الحقيقة.</p>
+        </div>
+      </section>
+    </main>
+    ${renderFooter()}
+  `;
+}
+
+function renderSetup() {
+  const c = getCase();
+  const solo = isSoloMode();
+  return `
+    ${renderHeader('إعداد التحقيق', solo ? 'وضع التحقيق الفردي (محقق واحد)' : `فريق التحقيق (${state.players.length} محققين)`, "go('landing')")}
+    <main class="container safe-x has-bottom-dock" style="padding-top:1rem;">
+      <div class="card" style="padding:1.25rem; margin-bottom:1rem;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.85rem;">
+          <h2 style="margin:0; font-size:1.12rem;">👥 المحققون المشاركون (1 – 8 محققين)</h2>
+          <span class="badge ${solo ? 'badge-green' : 'badge-gold'}">${solo ? '🕵️‍♂️ تحقيق فردي' : `👥 فريق من ${state.players.length}`}</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:0.85rem;">
+          ${state.players.map((p, i) => `
+            <div style="display:flex; gap:0.45rem; align-items:center;">
+              <input value="${p}" placeholder="اسم المحقق ${i + 1}" oninput="state.players[${i}]=this.value; saveState();" />
+              ${state.players.length > 1 ? `<button class="btn-ghost" title="حذف المحقق" onclick="state.players.splice(${i},1); saveState(); render();">✕</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button class="${solo ? 'btn-primary' : 'btn-ghost'}" style="padding:0.55rem 0.9rem; font-size:0.84rem;" onclick="setSoloMode()">🕵️‍♂️ تحقيق فردي (محقق واحد)</button>
+          ${state.players.length < 8 ? `<button class="btn-ghost" style="padding:0.55rem 0.9rem; font-size:0.84rem;" onclick="state.players.push('المحقق '+(state.players.length+1)); saveState(); render();">+ إضافة محقق (${state.players.length}/8)</button>` : ''}
+        </div>
+      </div>
+
+      <div class="card" style="padding:1.25rem; margin-bottom:1rem;">
+        <h2 style="margin:0 0 0.85rem; font-size:1.12rem;">📁 القضية المختارة للتحقيق</h2>
+        <div class="sub-box" style="padding:0.95rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+          <div>
+            <span class="badge badge-gold">${c.city} • ${c.diff}</span>
+            <h3 style="margin:0.35rem 0 0.15rem; font-size:1.08rem;">${c.title}</h3>
+            <p style="margin:0; font-size:0.84rem; color:var(--text-muted);">الضحية: ${c.victim} | الموقع: ${c.location}</p>
+          </div>
+          <button class="btn-ghost" onclick="go('library')">تغيير القضية (15)</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="bottom-dock safe-x">
+      <div class="container bottom-dock-inner">
+        <button class="btn-ghost" onclick="go('library')">📁 القضايا (15)</button>
+        <button class="btn-primary" style="flex:1;" onclick="if(!state.players[0]||!state.players[0].trim()){state.players[0]='المحقق الأول';saveState();} startCase('${c.id}')">🎬 ابدأ التحقيق الآن</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderLibrary() {
+  const cities = ['الكل', 'الطائف', 'الرياض', 'جدة', 'بريدة', 'العلا', 'الأحساء', 'الخبر', 'أبها', 'مكة المكرمة', 'حائل', 'تبوك', 'ينبع', 'جازان'];
+  const list = state.filter === 'الكل' ? CASES : CASES.filter(c => c.city === state.filter);
+  return `
+    ${renderHeader('مكتبة القضايا السعودية (15 قضية)', 'جميع القضايا مفتوحة وجاهزة للعب', "go('landing')")}
+    <main class="container safe-x" style="padding-top:1rem; padding-bottom:1.5rem;">
+      <div style="display:flex; gap:0.4rem; overflow-x:auto; padding-bottom:0.65rem; margin-bottom:0.85rem;">
+        ${cities.map(ct => `
+          <button class="${state.filter === ct ? 'btn-primary' : 'btn-ghost'}" style="white-space:nowrap; padding:0.42rem 0.85rem; font-size:0.82rem;" onclick="state.filter='${ct}'; render();">${ct}</button>
+        `).join('')}
+      </div>
+      <div class="grid-3">
+        ${list.map((c, idx) => `
+          <div class="card" style="padding:1.1rem; display:flex; flex-direction:column; justify-content:space-between; gap:0.85rem;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.45rem;">
+                <span class="badge badge-gold">#${idx + 1} • ${c.city}</span>
+                <span class="badge ${state.solved.includes(c.id) ? 'badge-green' : 'badge-crimson'}">${state.solved.includes(c.id) ? '✓ محلولة' : c.diff}</span>
+              </div>
+              <h3 style="margin:0 0 0.3rem; font-size:1.05rem;">${c.title}</h3>
+              <p style="margin:0 0 0.25rem; font-size:0.82rem; color:var(--text-muted);">الضحية: <strong>${c.victim}</strong></p>
+              <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">📍 ${c.location}</p>
+            </div>
+            <button class="btn-primary" style="width:100%;" onclick="startCase('${c.id}')">🎬 ابدأ هذه القضية</button>
+          </div>
+        `).join('')}
+      </div>
+    </main>
+    ${renderFooter()}
+  `;
+}
+
+function renderPreparing() {
+  const c = getCase();
+  return `
+    ${renderHeader(c.title, 'تجهيز المشهد السينمائي والصوت', "go('library')")}
+    <main class="container safe-x" style="padding-top:1.6rem; padding-bottom:2rem;">
+      <div class="card" style="padding:1.6rem; max-width:600px; margin:0 auto; text-align:center;">
+        <span class="badge badge-gold" style="margin-bottom:0.65rem;">${c.city} • ${c.time}</span>
+        <h2 style="margin:0 0 0.45rem; font-size:1.35rem; font-weight:900;">${state.prepReady ? 'المشهد السينمائي والصوت جاهزان' : 'جاري تجهيز المشهد والصوت...'}</h2>
+        <p style="margin:0 0 1rem; color:var(--text-muted); font-size:0.9rem;">${state.prepText}</p>
+        <div class="progress-track" style="margin-bottom:0.5rem;">
+          <div class="progress-fill" style="width:${state.prepPct}%;"></div>
+        </div>
+        <div style="font-weight:900; color:var(--gold); font-size:0.98rem; margin-bottom:1.15rem;">${state.prepPct}%</div>
+        ${state.prepReady
+          ? `<button class="btn-gold" style="width:100%; font-size:1.05rem; padding:0.95rem;" onclick="launchIntro()">▶️ ابدأ المشهد والصوت الآن</button>`
+          : `<button class="btn-ghost" disabled style="width:100%;">⏳ لحظات قليلة…</button>`}
+      </div>
+    </main>
+  `;
+}
+
+function renderIntro() {
+  const c = getCase();
+  return `
+    ${renderHeader(c.title, `${c.city} • ${c.time}`, "go('library')", true)}
+    <main class="has-bottom-dock">
+      <div class="cinema-stage">
+        <canvas id="intro-canvas" class="cinema-canvas"></canvas>
+        <div class="shot-pill">
+          <span id="shot-label-text" class="shot-badge">اللقطة 1: لقطة جوية ليلية ونزول الكاميرا نحو الموقع</span>
+          <span id="voice-status-badge" class="shot-badge">🔊 الراوي الرئيسي يتحدث</span>
+        </div>
+        <div class="cinema-floating-controls">
+          <button class="glass-pill-btn" onclick="const p=audio.pauseOrResume(); this.textContent=p?'▶️ متابعة':'⏸️ إيقاف';">⏸️ إيقاف</button>
+          <button class="glass-pill-btn" onclick="replayIntro()">🔄 إعادة المشهد</button>
+          <button class="glass-pill-btn" onclick="startLineup()">⏭️ تخطي</button>
+        </div>
+      </div>
+
+      <div class="progress-track" style="border-radius:0; height:6px;">
+        <div id="cinema-progress" class="progress-fill" style="width:0%;"></div>
+      </div>
+
+      <div class="container safe-x" style="padding-top:0.9rem;">
+        <div class="card" style="padding:1.05rem; text-align:center;">
+          <div style="display:flex; justify-content:center; align-items:center; gap:0.45rem; margin-bottom:0.45rem;">
+            <div id="voice-wave" class="wave-bars active"><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div></div>
+            <span style="font-size:0.8rem; font-weight:800; color:var(--gold);">الراوي الرئيسي</span>
+          </div>
+          <p id="intro-sub" style="margin:0; font-size:1.04rem; font-weight:800; min-height:2.8rem;">${state.subtitle}</p>
+        </div>
+      </div>
+    </main>
+
+    <div class="bottom-dock safe-x">
+      <div class="container bottom-dock-inner">
+        <button class="btn-ghost" onclick="replayIntro()">🔄 إعادة</button>
+        <button class="btn-primary" style="flex:1;" onclick="startLineup()">التالي: تقديم المشتبه بهم ⬅️</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderLineup() {
+  const c = getCase();
+  const s = c.suspects[state.lineupIdx] || c.suspects[0];
+  const isLast = state.lineupIdx >= c.suspects.length - 1;
+  return `
+    ${renderHeader(c.title, `تقديم المشتبه بهم (${state.lineupIdx + 1} من ${c.suspects.length})`, "launchIntro()", true)}
+    <main class="container safe-x has-bottom-dock" style="padding-top:1rem;">
+      <div class="card" style="padding:1.35rem; text-align:center; max-width:650px; margin:0 auto;">
+        <span class="badge badge-crimson" style="margin-bottom:0.75rem;">المشتبه به رقم ${state.lineupIdx + 1}</span>
+        <div style="display:flex; justify-content:center; margin-bottom:0.85rem;">
+          <img src="${s.portrait}" alt="${s.name}" class="suspect-avatar-lg" />
+        </div>
+        <h2 style="margin:0 0 0.25rem; font-size:1.4rem; font-weight:900;">${s.name}</h2>
+        <p style="margin:0 0 0.85rem; color:var(--gold); font-weight:800; font-size:0.9rem;">${s.role} • العمر: ${s.age} سنة</p>
+        <div class="sub-box" style="padding:0.95rem; text-align:right; margin-bottom:0.75rem;">
+          <p style="margin:0 0 0.45rem; font-size:0.86rem;"><strong>الصلة بالضحية:</strong> ${s.relation}</p>
+          <p style="margin:0; font-size:0.94rem; font-weight:700;">"${s.statement}"</p>
+        </div>
+        <button class="btn-ghost" style="width:100%;" onclick="playLineupVoice()">🔊 إعادة سماع إفادة ${s.name}</button>
+      </div>
+    </main>
+
+    <div class="bottom-dock safe-x">
+      <div class="container bottom-dock-inner">
+        <button class="btn-ghost" ${state.lineupIdx === 0 ? 'disabled' : ''} onclick="state.lineupIdx=Math.max(0,state.lineupIdx-1); render(); playLineupVoice();">➡️ السابق</button>
+        ${!isLast
+          ? `<button class="btn-primary" style="flex:1;" onclick="state.lineupIdx++; render(); playLineupVoice();">المشتبه به التالي ⬅️</button>`
+          : `<button class="btn-gold" style="flex:1;" onclick="state.tab='scene'; go('board');">🔍 الدخول إلى مسرح الجريمة</button>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderBoard() {
+  const c = getCase();
+  const s = c.suspects.find(x => x.id === state.activeSuspectId) || c.suspects[0];
+  const logs = state.chatLogs[s.id] || [];
+
+  let bodyHtml = '';
+  let dockHtml = '';
+
+  if (state.tab === 'scene') {
+    bodyHtml = `
+      <div class="scene-wrapper" style="margin-bottom:0.9rem;">
+        <div class="scene-corner-tools">
+          <button class="scene-tool-btn" onclick="state.sceneZoom=Math.min(1.6,+(state.sceneZoom+0.2).toFixed(1)); render();">+</button>
+          <button class="scene-tool-btn" onclick="state.sceneZoom=Math.max(1,+(state.sceneZoom-0.2).toFixed(1)); render();">-</button>
+          <button class="scene-tool-btn" onclick="state.sceneZoom=1; render();">⟲</button>
+        </div>
+        <div class="scene-zoom-layer" style="transform:scale(${state.sceneZoom});">
+          <img src="${c.sceneImg}" alt="${c.location}" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          ${c.clues.map((cl, i) => {
+            const found = state.foundClues.includes(cl.id);
+            return `
+              <button class="hotspot-btn" style="left:${cl.x}%; top:${cl.y}%;" onclick="openClue('${cl.id}')">
+                <span class="hotspot-dot ${found ? 'found' : ''}">${found ? '✓' : (i + 1)}</span>
+                <span class="hotspot-label">${found ? cl.title : 'فحص الدليل #' + (i + 1)}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card" style="padding:1.05rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+          <h3 style="margin:0; font-size:0.98rem;">📁 ملف الأدلة الجنائية (${state.foundClues.length}/${c.clues.length})</h3>
+          <span class="badge badge-gold">اضغط على أي دليل لفحصه</span>
+        </div>
+        <div class="grid-2">
+          ${c.clues.map((cl, idx) => {
+            const found = state.foundClues.includes(cl.id);
+            return `
+              <div class="sub-box" style="padding:0.75rem; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <div style="min-width:0;">
+                  <strong style="font-size:0.86rem; display:block;">${found ? '✓ ' + cl.title : 'دليل غير مفحوص #' + (idx + 1)}</strong>
+                  <span style="font-size:0.78rem; color:var(--text-muted);">${found ? cl.detail : 'اضغط للفحص والاستماع للتقرير الجنائي'}</span>
+                </div>
+                <button class="btn-ghost" style="flex-shrink:0;" onclick="openClue('${cl.id}')">${found ? '🔊' : 'فحص'}</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+    dockHtml = `
+      <button class="btn-ghost" onclick="startLineup()">👥 المشتبه بهم</button>
+      <button class="btn-primary" style="flex:1;" onclick="state.tab='interrogate'; render();">💬 الانتقال للاستجواب ⬅️</button>
+    `;
+  } else if (state.tab === 'interrogate') {
+    bodyHtml = `
+      <div class="suspects-strip">
+        ${c.suspects.map(sp => `
+          <button class="suspect-pill-card ${sp.id === s.id ? 'active' : ''}" onclick="state.activeSuspectId='${sp.id}'; render();">
+            <img src="${sp.portrait}" alt="${sp.name}" style="width:46px; height:46px; border-radius:12px; object-fit:cover; border:1.5px solid var(--gold-bright); flex-shrink:0;" />
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sp.name}</div>
+              <div style="font-size:0.74rem; color:var(--gold); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${sp.role}</div>
+            </div>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="card" style="padding:1.1rem; margin-bottom:0.85rem;">
+        <div class="suspect-card-row" style="margin-bottom:0.8rem;">
+          <img src="${s.portrait}" alt="${s.name}" class="suspect-avatar" />
+          <div>
+            <h3 style="margin:0 0 0.2rem; font-size:1.1rem;">${s.name}</h3>
+            <p style="margin:0 0 0.25rem; font-size:0.82rem; color:var(--gold); font-weight:800;">${s.role} • ${s.age} سنة</p>
+            <p style="margin:0; font-size:0.84rem; color:var(--text-muted);">${s.statement}</p>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.45rem; margin-bottom:0.8rem;">
+          <button class="btn-ghost" style="justify-content:flex-start; text-align:right;" onclick="askSuspect('${s.id}', ${JSON.stringify(s.q1).replace(/"/g, '&quot;')})">❓ ${s.q1}</button>
+          <button class="btn-ghost" style="justify-content:flex-start; text-align:right;" onclick="askSuspect('${s.id}', ${JSON.stringify(s.q2).replace(/"/g, '&quot;')})">❓ ${s.q2}</button>
+          ${state.foundClues.map(cid => {
+            const cl = c.clues.find(x => x.id === cid);
+            if (!cl) return '';
+            return `<button class="btn-primary" style="justify-content:flex-start; text-align:right; font-size:0.82rem; padding:0.55rem 0.85rem;" onclick="askSuspect('${s.id}', 'مواجهة بالدليل: ${cl.title}')">🔍 مواجهة بالدليل: ${cl.title}</button>`;
+          }).join('')}
+        </div>
+
+        <div style="display:flex; gap:0.45rem; margin-bottom:0.8rem;">
+          <input id="custom-q-input" placeholder="اكتب سؤالاً مباشراً للمشتبه به…" onkeydown="if(event.key==='Enter'){askSuspect('${s.id}',this.value);this.value='';}" />
+          <button class="btn-primary" onclick="const inp=document.getElementById('custom-q-input'); if(inp&&inp.value.trim()){askSuspect('${s.id}',inp.value);inp.value='';}">إرسال</button>
+        </div>
+
+        <div class="sub-box" style="padding:0.85rem; max-height:220px; overflow-y:auto;">
+          ${logs.length === 0
+            ? `<p style="margin:0; text-align:center; color:var(--text-muted); font-size:0.84rem;">اختر سؤالاً أعلاه لبدء استجواب ${s.name}.</p>`
+            : logs.map(item => `
+              <div style="margin-bottom:0.65rem; border-bottom:1px solid var(--border); padding-bottom:0.55rem;">
+                <div style="font-size:0.8rem; color:var(--gold); font-weight:800;">المحقق: ${item.q}</div>
+                <div style="font-size:0.88rem; font-weight:700; margin-top:0.2rem;">${s.name}: "${item.a}"</div>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+
+      <div class="card" style="padding:1rem;">
+        <h4 style="margin:0 0 0.45rem; font-size:0.9rem;">📝 ${isSoloMode() ? 'مفكرة المحقق الشخصية' : 'مفكرة المحققين المشتركة'}</h4>
+        <textarea rows="2" placeholder="${isSoloMode() ? 'دوّن ملاحظاتك وربطك للأدلة هنا…' : 'دوّنوا ملاحظاتكم وربطكم للأدلة هنا…'}" oninput="state.notes=this.value; saveState();">${state.notes}</textarea>
+      </div>
+    `;
+    dockHtml = `
+      <button class="btn-ghost" onclick="state.tab='scene'; render();">🔍 مسرح الجريمة</button>
+      <button class="btn-gold" style="flex:1;" onclick="go('alibis')">📋 المشتبه بهم وحجج الغياب ⬅️</button>
+    `;
+  } else {
+    const solo = isSoloMode();
+    bodyHtml = `
+      <div class="card" style="padding:1.2rem;">
+        <h2 style="margin:0 0 0.85rem; font-size:1.12rem;">⚖️ ${solo ? 'قرار المحقق النهائي (لائحة الاتهام)' : 'لائحة الاتهام الجماعية النهائية'}</h2>
+        <p style="margin:0 0 0.5rem; font-weight:800; font-size:0.88rem;">1. من هو القاتل؟</p>
+        <div class="grid-2" style="margin-bottom:1rem;">
+          ${c.suspects.map(sp => `
+            <button class="${state.acc.killerId === sp.id ? 'btn-primary' : 'btn-ghost'}" style="justify-content:flex-start; padding:0.7rem;" onclick="state.acc.killerId='${sp.id}'; render();">${sp.name} (${sp.role})</button>
+          `).join('')}
+        </div>
+
+        <p style="margin:0 0 0.5rem; font-weight:800; font-size:0.88rem;">2. ما هو الدافع الحقيقي؟</p>
+        <div class="grid-2" style="margin-bottom:1rem;">
+          ${c.options.motives.map((m, idx) => `
+            <button class="${state.acc.motive === idx ? 'btn-primary' : 'btn-ghost'}" style="justify-content:flex-start; text-align:right; padding:0.7rem;" onclick="state.acc.motive=${idx}; render();">${m}</button>
+          `).join('')}
+        </div>
+
+        <p style="margin:0 0 0.5rem; font-weight:800; font-size:0.88rem;">3. كيف نُفذت الجريمة؟</p>
+        <div class="grid-2" style="margin-bottom:1rem;">
+          ${c.options.methods.map((m, idx) => `
+            <button class="${state.acc.method === idx ? 'btn-primary' : 'btn-ghost'}" style="justify-content:flex-start; text-align:right; padding:0.7rem;" onclick="state.acc.method=${idx}; render();">${m}</button>
+          `).join('')}
+        </div>
+
+        <p style="margin:0 0 0.5rem; font-weight:800; font-size:0.88rem;">4. ما هو الدليل الحاسم؟</p>
+        <div class="grid-2">
+          ${c.options.evidence.map((e, idx) => `
+            <button class="${state.acc.evidence === idx ? 'btn-primary' : 'btn-ghost'}" style="justify-content:flex-start; text-align:right; padding:0.7rem;" onclick="state.acc.evidence=${idx}; render();">${e}</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    dockHtml = `
+      <button class="btn-ghost" onclick="go('alibis')">📋 حجج الغياب</button>
+      <button class="btn-primary" style="flex:1;" onclick="if(!state.acc.killerId||state.acc.motive===null||state.acc.method===null||state.acc.evidence===null){toast('${solo ? 'أكمل جميع بنود الاتهام الأربعة أولاً' : 'أكملوا جميع بنود الاتهام الأربعة أولاً'}');return;} goToReveal();">⚖️ تثبيت القرار وكشف الحقيقة</button>
+    `;
+  }
+
+  return `
+    ${renderHeader(c.title, `${c.city} • الأدلة: ${state.foundClues.length}/${c.clues.length}`, "go('library')", true)}
+    <main class="container safe-x has-bottom-dock" style="padding-top:0.85rem;">
+      <div style="display:flex; gap:0.4rem; margin-bottom:0.85rem;">
+        <button class="${state.tab === 'scene' ? 'btn-primary' : 'btn-ghost'}" style="flex:1; padding:0.6rem;" onclick="state.tab='scene'; render();">🔍 مسرح الجريمة</button>
+        <button class="${state.tab === 'interrogate' ? 'btn-primary' : 'btn-ghost'}" style="flex:1; padding:0.6rem;" onclick="state.tab='interrogate'; render();">💬 الاستجواب</button>
+        <button class="${state.tab === 'accuse' ? 'btn-primary' : 'btn-ghost'}" style="flex:1; padding:0.6rem;" onclick="state.tab='accuse'; render();">⚖️ الاتهام</button>
+      </div>
+      ${bodyHtml}
+    </main>
+
+    <div class="bottom-dock safe-x">
+      <div class="container bottom-dock-inner">
+        ${dockHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderAlibis() {
+  const c = getCase();
+  const solo = isSoloMode();
+  return `
+    ${renderHeader(c.title, 'مراجعة حجج الغياب قبل كشف الحقيقة', "state.tab='interrogate'; go('board')", true)}
+    <main class="container safe-x has-bottom-dock" style="padding-top:1rem;">
+      <div class="card" style="padding:1.15rem; margin-bottom:1rem; text-align:center;">
+        <span class="badge badge-crimson" style="margin-bottom:0.4rem;">المراجعة الختامية للقضية</span>
+        <h2 style="margin:0 0 0.3rem; font-size:1.25rem; font-weight:900;">المشتبه بهم وحجج الغياب</h2>
+        <p style="margin:0; font-size:0.86rem; color:var(--text-muted);">${solo ? `قارن بين حجة غياب كل مشتبه به والأدلة المحفوظة في ملفك (${state.foundClues.length}/${c.clues.length}) قبل كشف الحقيقة.` : `قارنوا بين حجة غياب كل مشتبه به والأدلة المحفوظة في ملفكم (${state.foundClues.length}/${c.clues.length}) قبل كشف الحقيقة.`}</p>
+      </div>
+
+      <div class="grid-2">
+        ${c.suspects.map(s => {
+          const contraTitles = (s.contra || []).filter(id => state.foundClues.includes(id)).map(id => (c.clues.find(x => x.id === id) || {}).title).filter(Boolean);
+          const suppTitles = (s.supp || []).filter(id => state.foundClues.includes(id)).map(id => (c.clues.find(x => x.id === id) || {}).title).filter(Boolean);
+          return `
+            <div class="card" style="padding:1.15rem; display:flex; flex-direction:column; gap:0.75rem;">
+              <div class="suspect-card-row">
+                <img src="${s.portrait}" alt="${s.name}" class="suspect-avatar" />
+                <div>
+                  <h3 style="margin:0 0 0.2rem; font-size:1.08rem; font-weight:900;">${s.name}</h3>
+                  <span class="badge badge-gold">${s.role} • ${s.age} سنة</span>
+                  <p style="margin:0.35rem 0 0; font-size:0.82rem; color:var(--text-muted);">${s.relation}</p>
+                </div>
+              </div>
+              <div class="sub-box" style="padding:0.85rem;">
+                <div style="font-size:0.84rem; margin-bottom:0.4rem;"><strong>📍 حجة الغياب:</strong> ${s.alibi}</div>
+                <div style="font-size:0.84rem;"><strong>🗣️ التبرير:</strong> ${s.excuse}</div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+                ${contraTitles.map(t => `<span class="badge badge-crimson">⚠️ دليل يناقض حجته: ${t}</span>`).join('')}
+                ${suppTitles.map(t => `<span class="badge badge-green">✓ دليل يدعم إفادته: ${t}</span>`).join('')}
+                ${(!contraTitles.length && !suppTitles.length) ? `<span class="badge badge-gold">${solo ? 'افحص المزيد من الأدلة لمقارنة حجته' : 'افحصوا المزيد من الأدلة لمقارنة حجته'}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </main>
+
+    <div class="bottom-dock safe-x">
+      <div class="container bottom-dock-inner">
+        <button class="btn-ghost" onclick="state.tab='accuse'; go('board');">⚖️ لائحة الاتهام</button>
+        <button class="btn-gold" style="flex:1;" onclick="goToReveal()">🎬 كشف الحقيقة الآن</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderReveal() {
+  const c = getCase();
+  const solo = isSoloMode();
+  const chosen = c.suspects.find(x => x.id === state.acc.killerId);
+  const score = [
+    chosen && chosen.name === c.killer,
+    state.acc.motive === 0,
+    state.acc.method === 0,
+    state.acc.evidence === 0
+  ].filter(Boolean).length;
+
+  return `
+    ${renderHeader(c.title, 'كشف الحقيقة وإغلاق ملف القضية', "go('library')", true)}
+    <main class="has-bottom-dock">
+      <div class="cinema-stage" style="height:36dvh; min-height:210px;">
+        <canvas id="reveal-canvas" class="cinema-canvas"></canvas>
+        <div class="shot-pill">
+          <span class="shot-badge">🎬 مشهد كشف الحقيقة</span>
+          <span id="voice-status-badge" class="shot-badge">🔊 الراوي الرئيسي يتحدث</span>
+        </div>
+      </div>
+
+      <div class="container safe-x" style="padding-top:1rem;">
+        <div class="card" style="padding:1.3rem; margin-bottom:1rem; text-align:center;">
+          <span class="badge ${score >= 3 ? 'badge-green' : 'badge-crimson'}" style="margin-bottom:0.5rem;">
+            ${chosen ? `${solo ? 'دقة استنتاجك' : 'دقة استنتاجكم'}: ${score} من 4` : 'التقرير الرسمي للحقيقة'}
+          </span>
+          <h2 style="margin:0 0 0.45rem; font-size:1.38rem; font-weight:900;">القاتل الحقيقي: ${c.killer}</h2>
+          <p style="margin:0 0 0.95rem; font-size:0.96rem; font-weight:700;">${c.revealText}</p>
+          <div class="sub-box" style="padding:0.95rem; text-align:right; font-size:0.86rem;">
+            <p style="margin:0 0 0.35rem;"><strong>🎯 الدافع:</strong> ${c.motive}</p>
+            <p style="margin:0 0 0.35rem;"><strong>⚙️ الأسلوب:</strong> ${c.method}</p>
+            <p style="margin:0;"><strong>🔍 الدليل الحاسم:</strong> ${c.evidence}</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="bottom-dock safe-x">
+      <div class="container bottom-dock-inner">
+        <button class="btn-ghost" onclick="audio.speak({cacheKey:getCase().id+'_reveal',text:getCase().revealText,role:'narrator'})">🔊 إعادة السماع</button>
+        <button class="btn-primary" style="flex:1;" onclick="go('library')">📁 الانتقال لقضية أخرى (15)</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderClueModal() {
+  if (!state.inspectedClue) return '';
+  const cl = state.inspectedClue;
+  const isSaved = state.foundClues.includes(cl.id);
+  return `
+    <div class="modal-backdrop" onclick="if(event.target===this) closeClueModal();">
+      <div class="card modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+          <span class="badge badge-crimson">🔬 التقرير الجنائي</span>
+          <button class="btn-ghost" onclick="closeClueModal()">✕ إغلاق</button>
+        </div>
+        <h3 style="margin:0 0 0.45rem; font-size:1.18rem; font-weight:900;">${cl.title}</h3>
+        <div class="sub-box" style="padding:0.95rem; margin-bottom:0.9rem;">
+          <p style="margin:0; font-size:0.95rem; font-weight:700;">${cl.detail}</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+          <button class="btn-ghost" style="flex:1;" onclick="playForensicNarrator('${cl.id}')">🔄 إعادة الاستماع للتقرير</button>
+          <button id="save-clue-btn" class="btn-primary" style="flex:1; ${isSaved ? 'background:#065f46;' : ''}" ${isSaved ? 'disabled' : ''} onclick="saveClueKeepReading('${cl.id}')">
+            ${isSaved ? 'تم الحفظ في ملف القضية ✓' : '💾 حفظ الدليل في ملف القضية'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const app = document.getElementById('app');
+  if (!app) return;
+  let html = '';
+  if (state.screen === 'landing') html = renderLanding();
+  else if (state.screen === 'setup') html = renderSetup();
+  else if (state.screen === 'library') html = renderLibrary();
+  else if (state.screen === 'preparing') html = renderPreparing();
+  else if (state.screen === 'intro') html = renderIntro();
+  else if (state.screen === 'lineup') html = renderLineup();
+  else if (state.screen === 'board') html = renderBoard();
+  else if (state.screen === 'alibis') html = renderAlibis();
+  else if (state.screen === 'reveal') html = renderReveal();
+
+  app.innerHTML = html + renderClueModal();
+}
+
+render();
+</script>
+</body>
+</html>
